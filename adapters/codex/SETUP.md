@@ -11,7 +11,7 @@ skills_dir="${CODEX_HOME:-$HOME/.codex}/skills"
 mkdir -p "$skills_dir/intern-os"
 cp -R intern-os/. "$skills_dir/intern-os/"
 cp adapters/codex/skills/intern-os/SKILL.md "$skills_dir/intern-os/SKILL.md"
-for name in checkpoint latest session-wrap export-sessions; do
+for name in checkpoint latest session-wrap export-sessions workstream-kickoff; do
   if [ -e "$skills_dir/$name" ]; then
     printf 'Skipping existing skill: %s\n' "$name" >&2
   else
@@ -22,6 +22,6 @@ done
 
 For upgrades, back up and reconcile the existing `intern-os` directory first; do not run the fresh-install example over customizations. Also inspect `~/.agents/skills` for duplicate names, since discovery from both roots can expose competing skills.
 
-Verify that `tick --version` works, each installed skill has a `SKILL.md`, and Codex discovers `$intern-os`, `$checkpoint`, `$latest`, `$session-wrap`, and `$export-sessions`. Skills are invoked using `$` in Codex; Claude slash commands and lifecycle hooks are not installed by this adapter. Export coverage is deliberately limited: the Claude exporter does not migrate Codex session history.
+Verify that `tick --version` works, each installed skill has a `SKILL.md`, and Codex discovers `$intern-os`, `$checkpoint`, `$latest`, `$session-wrap`, `$export-sessions`, and `$workstream-kickoff`. The kickoff scaffold requires Python 3. Skills are invoked using `$` in Codex; Claude slash commands and lifecycle hooks are not installed by this adapter. Export coverage is deliberately limited: the Claude exporter does not migrate Codex session history.
 
 See `../generic/SETUP.md` for workspace prerequisites. Resolve workstreams by exact path and retain existing harness bindings. Do not add or replace another harness's configuration.

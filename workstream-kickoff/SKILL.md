@@ -11,7 +11,7 @@ The companion skill [`context-request/`](context-request/SKILL.md) runs on the a
 
 ## Steps
 
-0. **If given a context brief** (a file with `kind: context-brief` frontmatter, written by `context-request`): read it first and treat it as the primary source. Use `suggested_name` as the default name, copy its locked decisions into DECISIONS.md with their sources, its open questions into the checkpoint's open decisions, and its code map into the checkpoint's code map after re-verifying every `[recalled]` entry yourself. Save the original as `workstreams/<name>/docs/context-brief.md` and link it from BRIEF.md. Its `UNKNOWN` items become questions for the owner, never guesses.
+0. **If given a context brief** (a file with `kind: context-brief` frontmatter, written by `context-request`): fetch it from where it was delivered (a branch: `git fetch origin <branch>` then `git show origin/<branch>:<path>`; a GitHub comment: `gh api` on the comment URL; a task comment: the board's tool; or a local path), read it first and treat it as the primary source. Use `suggested_name` as the default name, copy its locked decisions into DECISIONS.md with their sources, its open questions into the checkpoint's open decisions, and its code map into the checkpoint's code map after re-verifying every `[recalled]` entry yourself. Save the original as `workstreams/<name>/docs/context-brief.md` and link it from BRIEF.md. Its `UNKNOWN` items become questions for the owner, never guesses.
 
 1. **Check it does not exist yet.** Look in `workstreams/` and `workstreams/archived/`, the project's `PROJECT.md` index, and the source decision (usually a `DECISIONS.md` entry in the workstream it spins out of). If the work was already decided, quote that decision; do not re-decide it.
 

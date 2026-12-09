@@ -43,7 +43,7 @@ After installing, follow your framework's setup guide in `adapters/[framework]/S
 | Builder on Hermes | `hermes skills install poktalabs/intern-os/workstream-kickoff` |
 | Any other harness | Copy the folder into the harness's skills directory (for Claude Code, `~/.claude/skills/`) |
 
-Then ask the Knowledge Agent for a context brief on the subject, and give the Builder the file: `/workstream-kickoff from context brief <path>`.
+Then ask the Knowledge Agent for a context brief on the subject. By default it pushes the brief to a `docs/brief-handoff-<slug>` branch at `docs/handoff/<slug>/BRIEF.md`; it can instead comment it on a GitHub issue or PR, or on a task-board card. Give the Builder the location: `/workstream-kickoff from context brief <branch:path | comment URL>`.
 
 ## Scripts
 

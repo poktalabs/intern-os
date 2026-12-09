@@ -26,6 +26,17 @@ For development, symlink instead:
 ln -s [intern-os-repo]/intern-os ~/.hermes/skills/intern-os
 ```
 
+### Workstream kickoff skills (optional)
+
+To let this agent write context briefs for other agents' kickoffs (the Knowledge Agent role), and to let it run kickoffs itself:
+
+```bash
+hermes skills install poktalabs/intern-os/workstream-kickoff/context-request
+hermes skills install poktalabs/intern-os/workstream-kickoff
+```
+
+When the requesting agent runs on another machine, the Knowledge Agent sends the brief back in its reply instead of leaving it on disk. See `workstream-kickoff/SKILL.md`.
+
 ### Hermes security scan
 
 Hermes' installer runs a security scan that flags intern-os as **DANGEROUS** with ~58 `agent_config_mod` findings. These are **expected false positives**: the scanner regex matches any literal mention of `AGENTS.md` / `CLAUDE.md`, and intern-os documents `AGENTS.md` extensively as a load-bearing project-context convention. The skill does not modify your AGENTS.md or CLAUDE.md files.

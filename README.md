@@ -33,6 +33,18 @@ Agents loaded with this framework know how to:
 
 After installing, follow your framework's setup guide in `adapters/[framework]/SETUP.md`.
 
+## Workstream kickoff (agent-to-agent)
+
+`workstream-kickoff/` creates a workstream a fresh session can start cold. Its companion `workstream-kickoff/context-request/` runs on the agent that holds the context (the Knowledge Agent): asked about a project, workstream or task, it writes a sourced context `BRIEF.md` that another agent passes to `/workstream-kickoff`.
+
+| Install | Command |
+|---------|---------|
+| Knowledge Agent on Hermes | `hermes skills install poktalabs/intern-os/workstream-kickoff/context-request` |
+| Builder on Hermes | `hermes skills install poktalabs/intern-os/workstream-kickoff` |
+| Any other harness | Copy the folder into the harness's skills directory (for Claude Code, `~/.claude/skills/`) |
+
+Then ask the Knowledge Agent for a context brief on the subject, and give the Builder the file: `/workstream-kickoff from context brief <path>`.
+
 ## Scripts
 
 | Script | What it does |

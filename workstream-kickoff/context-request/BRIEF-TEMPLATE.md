@@ -2,37 +2,40 @@
 kind: context-brief
 schema: 1
 scope: workstream            # project | workstream | task
-subject: <name or one-line description>
+subject: "<name or one-line description>"
 suggested_name: <kebab-case-name>
-project: <project name or UNKNOWN>
-parent: <parent workstream/project, or none>
-generated_by: <knowledge agent name>
+project: "<project name or UNKNOWN>"
+parent: "<parent workstream or project, or none>"
+generated_by: "<knowledge agent name>"
 generated_at: <YYYY-MM-DD>
-requested_by: <requester, or UNKNOWN>
-confidence: medium           # high | medium | low, one line why in Gaps
+requested_by: "<requester, or UNKNOWN>"
+delivery: reply              # reply | branch | comment | task
+confidence: medium           # high | medium | low; one line why in Gaps
 ---
 
 # Context brief: <subject>
 
+Every factual line carries `[verified]`, `[recalled]` or `UNKNOWN`, plus its source.
+
 ## Objective
 
-What done looks like, and why now. [verified|recalled]
+What done looks like, and why now. [verified] (source)
 
 ## Why (the evidence)
 
-Numbers, incidents, user requests, each with its source.
+- 42 failed requests in the last week [verified] (dashboard URL)
 
 ## In scope
 
-- Item (source)
+- Item [recalled] (source)
 
 ## Out of scope
 
-- Item, and who or what owns it instead (source)
+- Item, and who or what owns it instead [verified] (source)
 
 ## Locked decisions
 
-1. Decision. Decider, date, source. Quoted when short.
+1. Decision. Decider, date [verified] (source). Quoted when short.
 
 ## Open questions
 
@@ -40,19 +43,19 @@ Numbers, incidents, user requests, each with its source.
 
 ## Constraints and rules
 
-Data rules (personal or health data, secrets), branch and approval rules, budgets, deadlines, hazards.
+- Data rules (personal or health data, secrets), branch and approval rules, budgets, deadlines, hazards [verified] (source)
 
 ## Code and artifact map
 
-Repos, branches, entry points, files, services, dashboards. For code: verified on <branch> <sha>, <date>, or marked [recalled].
+- Repo, branch, entry point, service or dashboard: what it is [verified on <revision> <sha>, <date>] or [recalled]
 
 ## People
 
-Owner, decider, reviewers, stakeholders: names exactly as in the sources, with their role.
+- Name exactly as in the sources: role [verified] (source)
 
 ## Prior work
 
-Related or archived workstreams, earlier attempts, what happened to them.
+- Related or archived effort: what happened to it [recalled] (source)
 
 ## Suggested first step
 
@@ -60,7 +63,7 @@ One small, concrete step.
 
 ## Requester questions
 
-Each question asked, with its answer or UNKNOWN.
+1. Question as asked: answer [verified] (source), or UNKNOWN
 
 ## Gaps
 

@@ -28,14 +28,16 @@ ln -s [intern-os-repo]/intern-os ~/.hermes/skills/intern-os
 
 ### Workstream kickoff skills (optional)
 
-To let this agent write context briefs for other agents' kickoffs (the Knowledge Agent role), and to let it run kickoffs itself:
+Install one of these, not both (`workstream-kickoff` contains `context-request`):
 
 ```bash
-hermes skills install poktalabs/intern-os/workstream-kickoff/context-request
+# answers context requests from other agents (Knowledge Agent) and runs kickoffs
 hermes skills install poktalabs/intern-os/workstream-kickoff
+# only answers context requests
+hermes skills install poktalabs/intern-os/workstream-kickoff/context-request
 ```
 
-When the requesting agent runs on another machine, the Knowledge Agent sends the brief back in its reply instead of leaving it on disk. See `workstream-kickoff/SKILL.md`.
+The brief goes back in the reply by default; a branch, issue or PR comment, or task comment needs the requester's explicit approval of that destination. When this agent runs a kickoff, pass the thread's `platform:id` as `INTERNOS_THREAD_ID` to the scaffold: Hermes binds workstreams by thread, not by path. See `workstream-kickoff/SKILL.md`.
 
 ### Hermes security scan
 

@@ -37,13 +37,14 @@ After installing, follow your framework's setup guide in `adapters/[framework]/S
 
 `workstream-kickoff/` creates a workstream a fresh session can start cold. Its companion `workstream-kickoff/context-request/` runs on the agent that holds the context (the Knowledge Agent): asked about a project, workstream or task, it writes a sourced context `BRIEF.md` that another agent passes to `/workstream-kickoff`.
 
-| Install | Command |
-|---------|---------|
-| Knowledge Agent on Hermes | `hermes skills install poktalabs/intern-os/workstream-kickoff/context-request` |
-| Builder on Hermes | `hermes skills install poktalabs/intern-os/workstream-kickoff` |
-| Any other harness | Copy the folder into the harness's skills directory (for Claude Code, `~/.claude/skills/`) |
+Install one copy per agent. `workstream-kickoff` already contains `context-request`, so an agent in both roles installs only the first command.
 
-Then ask the Knowledge Agent for a context brief on the subject. By default it pushes the brief to a `docs/brief-handoff-<slug>` branch at `docs/handoff/<slug>/BRIEF.md`; it can instead comment it on a GitHub issue or PR, or on a task-board card. Give the Builder the location: `/workstream-kickoff from context brief <branch:path | comment URL>`.
+| Role | Hermes | Other harnesses |
+|------|--------|-----------------|
+| Builder (or both roles) | `hermes skills install poktalabs/intern-os/workstream-kickoff` | Copy `workstream-kickoff/` into the skills directory (Claude Code: `~/.claude/skills/`) |
+| Knowledge Agent only | `hermes skills install poktalabs/intern-os/workstream-kickoff/context-request` | Copy `workstream-kickoff/context-request/` |
+
+Ask the Knowledge Agent for a context brief on the subject. It replies with the brief by default; a branch (`docs/brief-handoff-<slug>`), a GitHub issue or PR comment, or a task comment needs your explicit approval of that destination. It returns a locator: `reply`, `<owner>/<repo>@<branch>:<path>` with the commit SHA, a comment URL, or a task URL. Give the Builder `/workstream-kickoff from context brief <locator>`; the Builder verifies the brief's claims before using them.
 
 ## Scripts
 

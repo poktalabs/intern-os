@@ -3,24 +3,28 @@
 #   scaffold.sh <project-dir> <workstream-name> "<one-line scope>"
 # Creates workstreams/<name>/ (BRIEF, STATUS, MEMORY, DECISIONS, STAKEHOLDERS,
 # RESOURCES, SESSIONS, docs/) and a kickoff checkpoint in <project>/docs/checkpoints/.
-# Refuses an existing or archived name, and never overwrites a file.
+# Refuses an existing, archived or reserved name and never overwrites a file;
+# a failed run removes only what it created.
 # Env:
 #   INTERNOS_OWNER          owner (default: the project repo's git user.name)
-#   INTERNOS_THREAD_ID      exact thread_id from platform metadata, platform:id.
-#                           Required on thread-based harnesses (Hermes, OpenClaw).
-#   INTERNOS_HARNESS        path binding when INTERNOS_THREAD_ID is unset:
-#                           claude-code (default), codex or devin.
+#   INTERNOS_THREAD_ID      the thread's platform:id from platform metadata.
+#                           Required on thread-bound harnesses (Hermes, OpenClaw).
+#   INTERNOS_HARNESS        claude-code, codex or devin: path binding. Alone it is
+#                           the primary thread_id (default claude-code); with
+#                           INTERNOS_THREAD_ID it becomes thread_id_<harness>.
+#   INTERNOS_TASK_ID        tick task id for this workstream (recorded in RESOURCES)
 #   INTERNOS_CHECKPOINT_LOG optional JSONL file that records the kickoff.
 set -euo pipefail
 die() { echo "scaffold: $*" >&2; exit 1; }
-[ $# -eq 3 ] || { sed -n '2,13p' "$0"; exit 1; }
+[ $# -eq 3 ] || { sed -n '2,16p' "$0"; exit 1; }
 P=$(CDPATH='' cd -- "$1" >/dev/null 2>&1 && pwd) || die "no such directory: $1"
 N="$2"; SCOPE="$3"
 [[ "$N" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "name must be kebab-case (a-z, 0-9, single hyphens): $N"
+[ "$N" != "archived" ] || die "'archived' is reserved for retired workstreams"
 [ -f "$P/PROJECT.md" ] || die "not an internOS project (no PROJECT.md): $P"
 
 D=$(date +%F); PROJ=$(basename "$P")
-case "$P" in */projects/*) REL="projects/${P#*/projects/}";; *) REL="projects/$PROJ";; esac
+case "$P" in */projects/*) ROOT="${P%%/projects/*}"; REL="projects/${P#*/projects/}";; *) ROOT=$(dirname "$P"); REL="projects/$PROJ";; esac
 W="$P/workstreams/$N"; A="$P/workstreams/archived/$N"
 CK="$P/docs/checkpoints/$D-$N-kickoff.md"
 for x in "$W" "$A" "$CK"; do { [ -e "$x" ] || [ -L "$x" ]; } && die "exists: $x"; done
@@ -28,29 +32,61 @@ for x in "$W" "$A" "$CK"; do { [ -e "$x" ] || [ -L "$x" ]; } && die "exists: $x"
 OWNER="${INTERNOS_OWNER:-$(git -C "$P" config user.name 2>/dev/null || true)}"
 [ -n "$OWNER" ] || die "set INTERNOS_OWNER (no git user.name for $P)"
 
+# --- Binding: primary thread_id, plus a harness sibling when both are given ---
+PATHBIND() { case "$1" in claude-code|codex|devin) echo "$1:$REL/workstreams/$N";; *) return 1;; esac; }
+SIB_KEY=""; SIB=""
 if [ -n "${INTERNOS_THREAD_ID:-}" ]; then
   TID="$INTERNOS_THREAD_ID"
   [[ "$TID" =~ ^[a-z-]+:.+ ]] || die "INTERNOS_THREAD_ID must be platform:id, got: $TID"
+  if [ -n "${INTERNOS_HARNESS:-}" ]; then
+    SIB=$(PATHBIND "$INTERNOS_HARNESS") || die "INTERNOS_HARNESS must be claude-code, codex or devin"
+    SIB_KEY="thread_id_$(echo "$INTERNOS_HARNESS" | tr '-' '_')"
+  fi
 else
   H="${INTERNOS_HARNESS:-claude-code}"
-  case "$H" in
-    claude-code|codex|devin) TID="$H:$REL/workstreams/$N" ;;
-    *) die "harness '$H' binds by platform thread: set INTERNOS_THREAD_ID to the thread's platform:id" ;;
-  esac
+  TID=$(PATHBIND "$H") || die "harness '$H' binds by platform thread: set INTERNOS_THREAD_ID to the thread's platform:id"
 fi
 
-# Reserve the names atomically: mkdir and noclobber both fail if another run got there first.
+# --- Thread uniqueness across the workspace (shared-inbox projects excepted) ---
+shared_ok() { # $1 = project dir; true if it opts in to shared thread ids for this platform
+  local pm="$1/PROJECT.md" on plats plat="${TID%%:*}"
+  [ -f "$pm" ] || return 1
+  on=$(sed -n 's/^shared_thread_ids:[[:space:]]*//p' "$pm" | head -1 | sed 's/#.*//; s/["'\'' ]//g' | tr 'A-Z' 'a-z')
+  plats=$(sed -n 's/^shared_thread_platforms:[[:space:]]*//p' "$pm" | head -1 | sed 's/#.*//' | tr -d '[:space:]"'\''' | tr 'A-Z' 'a-z')
+  [ "$on" = "true" ] && [[ ",$plats," == *",$plat,"* ]]
+}
+if [ -d "$ROOT/projects" ]; then
+  while IFS= read -r b; do
+    for v in "$TID" ${SIB:+"$SIB"}; do
+      if sed -n 's/^[* ]*thread_id[a-z_]*[*:]*[[:space:]]*//p' "$b" | sed 's/[[:space:]]*$//' | grep -qxF -- "$v"; then
+        owner_proj="${b%%/workstreams/*}"
+        if [ "$v" = "$TID" ] && [ "$owner_proj" = "$P" ] && shared_ok "$P"; then continue; fi
+        die "thread already bound: $v in $b"
+      fi
+    done
+  done < <(find "$ROOT/projects" -path '*/workstreams/*' -name BRIEF.md 2>/dev/null)
+fi
+
+# --- Reserve atomically; roll back only what this run created ---
+MADE_W=""; MADE_CK=""; DONE=""
+cleanup() { [ -n "$DONE" ] && return; [ -n "$MADE_W" ] && rm -rf "$W"; [ -n "$MADE_CK" ] && rm -f "$CK"; return 0; }
+trap cleanup EXIT
 mkdir -p "$P/workstreams" "$P/docs/checkpoints"
-mkdir "$W" 2>/dev/null || die "exists: $W"
+mkdir "$W" 2>/dev/null || die "exists: $W"; MADE_W=1
 set -o noclobber
-if ! : > "$CK" 2>/dev/null; then rmdir "$W"; die "exists: $CK"; fi
+: > "$CK" 2>/dev/null || die "exists: $CK"; MADE_CK=1
 mkdir "$W/docs"
+
+UP=".."   # STATUS points at the checkpoint relative to the workstream folder
+PTR="$UP/$UP/docs/checkpoints/$D-$N-kickoff.md"
+TASK="${INTERNOS_TASK_ID:-TODO: tick add \"<task>\" --tag $N}"
 
 cat > "$W/BRIEF.md" <<B
 # BRIEF: $N
 
 thread_id: $TID
-project: $PROJ
+${SIB_KEY:+$SIB_KEY: $SIB
+}project: $PROJ
 workstream: $N
 owner: $OWNER
 status: active
@@ -69,7 +105,7 @@ TODO: the situation or evidence that triggers this work.
 
 ### Includes
 
-- TODO (link the tracking issue, if one was filed)
+- TODO (link the tracking issue or task)
 
 ### Excludes
 
@@ -78,6 +114,10 @@ TODO: name the neighbouring workstreams that own the rest.
 ## Success criteria
 
 TODO
+
+## Appetite
+
+TODO: maximum time or effort.
 
 ## Rules
 
@@ -94,7 +134,7 @@ B
 cat > "$W/STATUS.md" <<S
 # STATUS: $N
 
-Pick-up checkpoint: docs/checkpoints/$D-$N-kickoff.md (from the project root). Read it first.
+> **Pick-up checkpoint:** $PTR (read it first)
 
 phase: KICKOFF $D. Nothing built.
 owner: $OWNER
@@ -107,7 +147,13 @@ S
 printf '# MEMORY: %s\n\n## Durable context\n\n## Key learnings\n\n## Open threads worth remembering\n' "$N" > "$W/MEMORY.md"
 printf '# DECISIONS: %s\n\n## %s: workstream opened\n\nTODO: who decided what, and why.\n' "$N" "$D" > "$W/DECISIONS.md"
 printf '# STAKEHOLDERS: %s\n\n## Internal\n\n| Name | Role | Responsibility | Channel |\n|------|------|----------------|---------|\n| %s | Owner | | |\n\n## External\n\n| Name | Organization | Relationship | Channel |\n|------|--------------|--------------|---------|\n\n## Notes\n' "$N" "$OWNER" > "$W/STAKEHOLDERS.md"
-printf '# RESOURCES: %s\n\n| Resource | Type | Location | Live URL | Owner | Status | Notes |\n|----------|------|----------|----------|-------|--------|-------|\n| Kickoff checkpoint | checkpoint | docs/checkpoints/%s-%s-kickoff.md | | %s | active | read first |\n| Thread | binding | %s | | %s | active | |\n' "$N" "$D" "$N" "$OWNER" "$TID" "$OWNER" > "$W/RESOURCES.md"
+{
+  printf '# RESOURCES: %s\n\n| Resource | Type | Location | Live URL | Owner | Status | Notes |\n|----------|------|----------|----------|-------|--------|-------|\n' "$N"
+  printf '| Kickoff checkpoint | checkpoint | %s | | %s | active | read first |\n' "$PTR" "$OWNER"
+  printf '| Task | tick | %s | | %s | active | |\n' "$TASK" "$OWNER"
+  printf '| Thread | binding | %s | | %s | active | primary |\n' "$TID" "$OWNER"
+  if [ -n "$SIB" ]; then printf '| Thread | binding | %s | | %s | active | %s |\n' "$SIB" "$OWNER" "$SIB_KEY"; fi
+} > "$W/RESOURCES.md"
 printf '# SESSIONS: %s\n\n%s · (setup) · workstream created with workstream-kickoff\n' "$N" "$D" > "$W/SESSIONS.md"
 set +o noclobber
 cat >> "$CK" <<C
@@ -121,7 +167,7 @@ Point a fresh session here. Workstream \`$N\` (thread \`$TID\`), owner $OWNER. N
 
 ## Locked decisions (do NOT re-litigate)
 
-## Code map (verified on <deployed commit or branch> <sha>, <date>)
+## Code map (verified on <deployed revision> <sha>, <date>)
 
 ## Open decisions (ask the owner before building)
 
@@ -137,6 +183,7 @@ Point a fresh session here. Workstream \`$N\` (thread \`$TID\`), owner $OWNER. N
 Read docs/checkpoints/$D-$N-kickoff.md, then let's <first step>.
 \`\`\`
 C
+DONE=1
 
 echo "created $W"; echo "checkpoint $CK"
 if [ -n "${INTERNOS_CHECKPOINT_LOG:-}" ]; then

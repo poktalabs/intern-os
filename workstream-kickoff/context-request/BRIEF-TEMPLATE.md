@@ -3,11 +3,11 @@ kind: context-brief
 schema: 1
 scope: workstream            # project | workstream | task
 subject: "<name or one-line description>"
-suggested_name: <kebab-case-name>
+suggested_name: "<kebab-case-name>"
 project: "<project name or UNKNOWN>"
 parent: "<parent workstream or project, or none>"
 generated_by: "<knowledge agent name>"
-generated_at: <YYYY-MM-DD>
+generated_at: "<YYYY-MM-DD>"
 requested_by: "<requester, or UNKNOWN>"
 delivery: reply              # reply | branch | comment | task
 confidence: medium           # high | medium | low; one line why in Gaps
@@ -47,7 +47,7 @@ What done looks like, and why now. [verified] (source)
 
 ## Code and artifact map
 
-- Repo, branch, entry point, service or dashboard: what it is [verified on <revision> <sha>, <date>] or [recalled]
+- Repo, branch, entry point, service or dashboard: what it is [verified] (revision <sha>, <date>) or [recalled] (source)
 
 ## People
 

@@ -37,7 +37,7 @@ hermes skills install poktalabs/intern-os/workstream-kickoff
 hermes skills install poktalabs/intern-os/workstream-kickoff/context-request
 ```
 
-The brief goes back in the reply by default; a branch, issue or PR comment, or task comment needs the requester's explicit approval of that destination. When this agent runs a kickoff, pass the thread's `platform:id` as `INTERNOS_THREAD_ID` to the scaffold: Hermes binds workstreams by thread, not by path. See `workstream-kickoff/SKILL.md`.
+The brief goes back in the reply by default, to the requester directly. A branch, issue or PR comment, or task comment needs the requester's explicit yes after seeing the destination, its audience and the final brief. When this agent runs a kickoff, pass the thread's `platform:id` as `INTERNOS_THREAD_ID` to the scaffold: Hermes binds workstreams by thread, not by path. See `workstream-kickoff/SKILL.md`.
 
 ### Hermes security scan
 

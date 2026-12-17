@@ -44,7 +44,7 @@ Install one copy per agent. `workstream-kickoff` already contains `context-reque
 | Builder (or both roles) | `hermes skills install poktalabs/intern-os/workstream-kickoff` | Copy `workstream-kickoff/` into the skills directory (Claude Code: `~/.claude/skills/`) |
 | Knowledge Agent only | `hermes skills install poktalabs/intern-os/workstream-kickoff/context-request` | Copy `workstream-kickoff/context-request/` |
 
-Ask the Knowledge Agent for a context brief on the subject. It replies with the brief by default; a branch (`docs/brief-handoff-<slug>`), a GitHub issue or PR comment, or a task comment needs your explicit approval of that destination. It returns a locator: `reply`, `<owner>/<repo>@<branch>:<path>` with the commit SHA, a comment URL, or a task URL. Give the Builder `/workstream-kickoff from context brief <locator>`; the Builder verifies the brief's claims before using them.
+Ask the Knowledge Agent for a context brief on the subject. It replies with the brief by default. Publishing it instead (a new `docs/brief-handoff-<slug>-<date>` branch, a GitHub issue or PR comment, or a task comment) needs your explicit yes after it shows you the destination, who can read it there, and the final brief. It returns a locator: `reply`, `<owner>/<repo>@<sha>:<path>` with the branch name, a comment URL, or a task URL with the comment or attachment ID. Give the Builder `/workstream-kickoff from context brief <locator>` (for `reply`, the saved path or the pasted brief); the Builder checks the project's rules first and verifies the brief's claims before using them.
 
 ## Scripts
 

@@ -33,6 +33,19 @@ Agents loaded with this framework know how to:
 
 After installing, follow your framework's setup guide in `adapters/[framework]/SETUP.md`.
 
+## Workstream kickoff (agent-to-agent)
+
+`workstream-kickoff/` creates a workstream a fresh session can start cold. Its companion `workstream-kickoff/context-request/` runs on the agent that holds the context (the Knowledge Agent): asked about a project, workstream or task, it writes a sourced context `BRIEF.md` that another agent passes to `/workstream-kickoff`.
+
+Install one copy per agent. `workstream-kickoff` already contains `context-request`, so an agent in both roles installs only the first command.
+
+| Role | Hermes | Other harnesses |
+|------|--------|-----------------|
+| Builder (or both roles) | `hermes skills install poktalabs/intern-os/workstream-kickoff` | Copy `workstream-kickoff/` into the skills directory (Claude Code: `~/.claude/skills/`) |
+| Knowledge Agent only | `hermes skills install poktalabs/intern-os/workstream-kickoff/context-request` | Copy `workstream-kickoff/context-request/` |
+
+Ask the Knowledge Agent for a context brief on the subject. It replies with the brief by default. Publishing it instead (a new `docs/brief-handoff-<slug>-<date>` branch, a GitHub issue or PR comment, or a task comment) needs your explicit yes after it privately shows you the destination, who can read it there, and the full final brief. Previews, summaries and locators always go to you privately (direct message or A2A), never to a shared channel. It returns a locator: `reply`, `<owner>/<repo>@<sha>:<path>` with the branch name, a comment URL, or a task URL with the comment or attachment ID. Give the Builder `/workstream-kickoff from context brief <locator>` (for `reply`, the saved path or the pasted brief); the Builder checks the project's rules first and verifies the brief's claims before using them.
+
 ## Scripts
 
 | Script | What it does |

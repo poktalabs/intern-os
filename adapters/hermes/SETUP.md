@@ -26,6 +26,19 @@ For development, symlink instead:
 ln -s [intern-os-repo]/intern-os ~/.hermes/skills/intern-os
 ```
 
+### Workstream kickoff skills (optional)
+
+Install one of these, not both (`workstream-kickoff` contains `context-request`):
+
+```bash
+# answers context requests from other agents (Knowledge Agent) and runs kickoffs
+hermes skills install poktalabs/intern-os/workstream-kickoff
+# only answers context requests
+hermes skills install poktalabs/intern-os/workstream-kickoff/context-request
+```
+
+The brief goes back to the requester by default, on a private channel (direct message or A2A); previews, summaries and locators too. A branch, issue or PR comment, or task comment needs the requester's explicit yes after privately seeing the destination, its audience and the full final brief. When this agent runs a kickoff, pass the thread's `platform:id` as `INTERNOS_THREAD_ID` to the scaffold: Hermes binds workstreams by thread, not by path. See `workstream-kickoff/SKILL.md`.
+
 ### Hermes security scan
 
 Hermes' installer runs a security scan that flags intern-os as **DANGEROUS** with ~58 `agent_config_mod` findings. These are **expected false positives**: the scanner regex matches any literal mention of `AGENTS.md` / `CLAUDE.md`, and intern-os documents `AGENTS.md` extensively as a load-bearing project-context convention. The skill does not modify your AGENTS.md or CLAUDE.md files.

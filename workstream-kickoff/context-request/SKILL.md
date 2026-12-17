@@ -32,7 +32,7 @@ If scope or subject is missing, ask once; otherwise infer scope from the subject
 
 7. **Deliver** by the approved route (below) and read it back at the destination.
 
-8. **Hand off.** Reply with the brief's **locator** (below), a three-line summary (subject, the biggest open question, confidence), and the pickup line for the Builder:
+8. **Hand off** on the private channel (see [Delivery](#delivery)): the brief's **locator** (below), a three-line summary (subject, the biggest open question, confidence), and the pickup line for the Builder:
 
 ```text
 /workstream-kickoff from context brief <locator>
@@ -42,8 +42,10 @@ If scope or subject is missing, ask once; otherwise infer scope from the subject
 
 Every route has an **audience**: who can read the brief there. Deliver only to an audience the requester is authorized to share this project's context with.
 
-- `reply` is the default. Send it to the requester directly. If the channel is shared with people outside that audience (a group chat, a public thread), ask before posting, or offer a direct message instead.
-- `branch`, `comment` and `task` publish to everyone with access to that repo, issue, PR or task. Before publishing, show the requester the destination, its audience and the final brief (or its sections and the exclusions you applied), and wait for an explicit yes. Write access is not approval. Without the yes, deliver by `reply` and say which route you would use.
+Everything you send about the brief, not only the brief itself, goes to the requester on a **private channel**: a direct message, or the A2A session with the requesting agent. That covers approval previews, the hand-off summary and the locator. If the request came in a shared channel (a group chat, a public thread), answer there only that you will continue in a direct message, and move.
+
+- `reply` is the default: the brief, on that private channel.
+- `branch`, `comment` and `task` publish to everyone with access to that repo, issue, PR or task. Before publishing, send the requester, privately, the destination, who can read it there, and the full final brief exactly as it will be published, and wait for an explicit yes to that payload. Write access is not approval. Without the yes, deliver by `reply` and say which route you would use.
 
 The exclusions apply on every route.
 

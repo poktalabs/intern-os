@@ -14,9 +14,10 @@
 #                           INTERNOS_THREAD_ID it becomes thread_id_<harness>.
 #   INTERNOS_TASK_ID        tick task id for this workstream (recorded in RESOURCES)
 #   INTERNOS_CHECKPOINT_LOG optional JSONL file that records the kickoff.
+#   INTERNOS_CHECK_ONLY=1   validate name and binding, write nothing, exit 0 if free.
 set -euo pipefail
 die() { echo "scaffold: $*" >&2; exit 1; }
-[ $# -eq 3 ] || { sed -n '2,16p' "$0"; exit 1; }
+[ $# -eq 3 ] || { sed -n '2,17p' "$0"; exit 1; }
 P=$(CDPATH='' cd -- "$1" >/dev/null 2>&1 && pwd) || die "no such directory: $1"
 N="$2"; SCOPE="$3"
 [[ "$N" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "name must be kebab-case (a-z, 0-9, single hyphens): $N"
@@ -50,6 +51,7 @@ fi
 # --- Thread uniqueness across the workspace (shared-inbox projects excepted) ---
 shared_ok() { # $1 = project dir; true if it opts in to shared thread ids for this platform
   local pm="$1/PROJECT.md" on plats plat="${TID%%:*}"
+  case "$plat" in discord|slack) return 1;; esac   # thread-native: never shared (as sync-check)
   [ -f "$pm" ] || return 1
   on=$(sed -n 's/^shared_thread_ids:[[:space:]]*//p' "$pm" | head -1 | sed 's/#.*//; s/["'\'' ]//g' | tr 'A-Z' 'a-z')
   plats=$(sed -n 's/^shared_thread_platforms:[[:space:]]*//p' "$pm" | head -1 | sed 's/#.*//' | tr -d '[:space:]"'\''' | tr 'A-Z' 'a-z')
@@ -66,6 +68,8 @@ if [ -d "$ROOT/projects" ]; then
     done
   done < <(find "$ROOT/projects" -path '*/workstreams/*' -name BRIEF.md 2>/dev/null)
 fi
+
+if [ "${INTERNOS_CHECK_ONLY:-}" = "1" ]; then echo "free: $N ($TID${SIB:+, $SIB})"; exit 0; fi
 
 # --- Reserve atomically; roll back only what this run created ---
 MADE_W=""; MADE_CK=""; DONE=""

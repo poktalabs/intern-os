@@ -18,22 +18,26 @@ and `/session-wrap`'s job.
 
 ## Step 1: Gather
 
-Run the bundled script from the user's cwd:
+Run the bundled script from the user's cwd, or pass the scope the user named:
 
 ```bash
-bash ~/.claude/skills/latest/scripts/latest.sh
+bash ~/.claude/skills/latest/scripts/latest.sh [--for claude-code] [<scope>]
 ```
 
-It resolves the scope with the intern-os `resolve-thread.sh` (so it also binds from inside a
-declared `code/.worktrees/<name>/`) and prints one of:
+`<scope>` may be a path, `<workspace>/<project>/<workstream>`, `<project>/<workstream>`, or one exact name; ambiguous names list the options and exit 2 (ask, never pick). The scripts are portable: Claude Code on a laptop, Duki and other agents run the same files from the internOS repo (`latest/`). It also prints the repo's freshness (ahead/behind the remote) and the open HANDOFFs (`handoffs/HANDOFF-*.md`, messages between agents; spec in `references/handoffs.md`). With no arg it resolves the cwd with the intern-os `resolve-thread.sh` (so it also binds from inside a declared `code/.worktrees/<name>/`) and prints one of:
 
 - `MODE: workstream`: BRIEF status, the pick-up checkpoint (newest entry in
   `~/.claude/checkpoint-log.jsonl` under this workstream, plus the STATUS.md pointer), STATUS.md
   in full, the last 5 SESSIONS.md entries, recent commits touching the workstream, open tick tasks.
+- `MODE: workspace`: projects ranked by their newest workstream update, and open HANDOFFs.
 - `MODE: project`: the newest project checkpoint (logged and in `docs/checkpoints/`), every
   non-archived workstream ranked by its STATUS `updated:` date with its State line, recent commits,
   open project tick tasks.
 - Exit 1 when the cwd is in neither. Say so and stop; do not guess a project.
+
+## Step 1b: Load the task board
+
+If the output has `NOTION_TASKS:`, that Notion data source is the task board of record (tick is legacy for that project). Query it with the Notion tool, single data source SQL, for rows whose `Status` is not `Done` (fetch the data source first if a column name fails). In workstream mode, keep the rows whose `Workstream` relation points at this workstream when you can tell, otherwise all open rows. Split them into **ready now** (no `Blocked on`, or blocked by a task already done) and **waiting on the human** (`Blocked on` = the owner), ordered by `Priority`. Each row's `Notes` says what an agent may do without the human. If the Notion tool is unavailable, say so and fall back to the tick tasks.
 
 ## Step 2: Read the checkpoint
 
@@ -51,9 +55,12 @@ Short, lead with the answer:
 
 - **Workstream:** where it stands (2-4 lines), the next step or open options, blockers and gates
   waiting on the human, and the checkpoint path as a clickable link.
+- **Tasks:** when a task board loaded, list the ready-now tasks (top 5, by priority, one line each
+  with what can be done without the human) and the tasks waiting on the human.
+- **HANDOFFs:** list open ones (who it is for, status, what it asks) before the rest.
 - **Project:** what moved most recently (which workstreams, when, what), what is active vs
   winding down, the newest checkpoint, and which workstream looks like the natural next pick.
 
 Flag drift you notice (STATUS over ~40 lines, a pointer to a missing file, uncommitted changes,
-a workstream marked active with an old `updated:` date) in one line each; do not fix it here.
+a workstream marked active with an old `updated:` date, a repo ahead of its remote (other agents cannot see that work), a scope with no repo or no upstream) in one line each; do not fix it here.
 Then ask what to work on, unless the user already said.

@@ -4,3 +4,5 @@
 .env
 
 .DS_Store
+# Per-agent list of state repos for latest/scripts/sync.sh (may name private repos)
+latest/repos.tsv

@@ -164,11 +164,12 @@ the installed `resolve-thread.sh`, so install the core adapter first:
 
 ```bash
 REPO=$(pwd)   # or wherever you've cloned intern-os
-cp -R "$REPO/adapters/claude-code/skills/latest" ~/.claude/skills/latest
-chmod +x ~/.claude/skills/latest/scripts/latest.sh
+rm -rf ~/.claude/skills/latest
+cp -R "$REPO/latest" ~/.claude/skills/latest
+chmod +x ~/.claude/skills/latest/scripts/*.sh
 ```
 
-Needs `jq` to read the checkpoint log; without it, it falls back to the STATUS.md pointer and
+The skill lives at the repo root (`latest/`) because every agent runs the same scripts: Claude Code reads its own checkpoint log, and remote agents such as Duki use `scripts/sync.sh` (with their own `repos.tsv`, see `repos.example.tsv`) to pull internOS state before `latest.sh`. Needs `jq` to read the checkpoint log; without it, it falls back to the STATUS.md pointer and
 `docs/checkpoints/`.
 
 ---

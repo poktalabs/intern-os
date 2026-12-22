@@ -1,0 +1,6 @@
+# internOS state repos that scripts/sync.sh clones (sparse: internOS files only).
+# Copy to repos.tsv next to this file (it is git-ignored) or point REPOS_TSV at it.
+# Format: <path relative to the workspaces root><TAB><git url>
+# Parents first: a workspace repo before the project repos nested inside it.
+myworkspace	git@github.com:example/myworkspace.git
+myworkspace/projects/myproject	git@github.com:example/myproject-state.git
